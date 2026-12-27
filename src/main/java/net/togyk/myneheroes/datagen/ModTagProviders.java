@@ -41,7 +41,7 @@ public class ModTagProviders {
 
             ;
             getOrCreateTagBuilder(ModTags.Powers.COMMON_MUTANT)
-
+                    .add(Powers.HULK)
             ;
             getOrCreateTagBuilder(ModTags.Powers.OFTEN_MUTANT)
                     .add(Powers.MUTANT_REGENERATION)
