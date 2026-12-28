@@ -32,6 +32,7 @@
     "CameraMixin",
     "ClientPlayerToggleHoverFlyingMixin",
     "EntityRendererFeatureAccessor",
+    "FabricItemMixin",
     "InGameOverlayRendererMixin",
     "MouseMixin",
     "PlayerEntityModelMixin",
