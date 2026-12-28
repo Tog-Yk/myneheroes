@@ -3,8 +3,15 @@ package net.togyk.myneheroes.keybind;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.util.Identifier;
 import net.togyk.myneheroes.MyneHeroes;
+import net.togyk.myneheroes.ability.Ability;
+import net.togyk.myneheroes.registry.ModRegistries;
 import org.lwjgl.glfw.GLFW;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class ModKeyBinds {
     public static KeyBinding useFirstAbility;
@@ -16,6 +23,8 @@ public class ModKeyBinds {
 
     public static KeyBinding powersScrollUp;
     public static KeyBinding powersScrollDown;
+
+    public static Map<Identifier, KeyBinding> abilities = new HashMap<>();
 
     public static void registerKeyBinds() {
         MyneHeroes.LOGGER.info("Registering Keybinds for " + MyneHeroes.MOD_ID);
@@ -61,5 +70,20 @@ public class ModKeyBinds {
                 GLFW.GLFW_KEY_LEFT, // Default key of: down
                 "key.category.myneheroes" // keybind category
         ));
+
+        for (Map.Entry<RegistryKey<Ability>, Ability> key : ModRegistries.ABILITY.getEntrySet()) {
+            Identifier id = key.getKey().getValue();
+            Ability ability = key.getValue();
+            if (ability == null || ability.isHidden()) continue;
+            abilities.put(
+                    id,
+                    KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                            "ability."+id.getNamespace()+"."+id.getPath(), //translatable key
+                            InputUtil.Type.KEYSYM,
+                            GLFW.GLFW_KEY_UNKNOWN, // Default key of: Unbound
+                            "key.category.myneheroes_abilities" // keybind category
+                    ))
+            );
+        }
     }
 }

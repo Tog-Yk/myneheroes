@@ -184,6 +184,7 @@
 
   "ability.myneheroes.toggle_mechanical_hud": "Toggle Hud",
   "ability.myneheroes.toggle_speedster_hud": "Toggle Hud",
+  "ability.myneheroes.tutor_hud": "Toggle Hud",
   "ability.myneheroes.shoot_laser": "Shoot Laser",
   "ability.myneheroes.allow_flying": "Allow Flying",
   "ability.myneheroes.release_kinetic_energy": "Release Kinetic Energy",
@@ -237,9 +238,10 @@
 
 
   "key.category.myneheroes": "MyneHeroes",
+  "key.category.myneheroes_abilities": "Abilites",
 
-  "key.myneheroes.scroll_up_abilities": "Scroll Abilities Up",
-  "key.myneheroes.scroll_down_abilities": "Scroll Abilities Down",
+  "key.myneheroes.scroll_abilities_without_using": "Scroll Abilities",
+
   "key.myneheroes.scroll_up_powers": "Scroll Powers Up",
   "key.myneheroes.scroll_down_powers": "Scroll Powers Down",
 

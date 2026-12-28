@@ -3,22 +3,30 @@ package net.togyk.myneheroes.keybind;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.client.option.KeyBinding;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.Identifier;
 import net.togyk.myneheroes.ability.Ability;
 import net.togyk.myneheroes.ability.ScrollableAbility;
 import net.togyk.myneheroes.event.MouseScrollCallback;
 import net.togyk.myneheroes.networking.AbilityKeybindPayload;
 import net.togyk.myneheroes.networking.AbilityScrollPayload;
+import net.togyk.myneheroes.networking.SpecificAbilityKeybindPayload;
 import net.togyk.myneheroes.util.ClientScrollData;
 import net.togyk.myneheroes.util.PlayerAbilities;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ModKeybindingHelper {
     private static boolean firstWasPressed = false;
     private static boolean secondWasPressed = false;
     private static boolean thirdWasPressed = false;
     private static boolean fourthWasPressed = false;
+
+    public static Map<KeyBinding, Boolean> abilitiesPressed = new HashMap<>();
+
     private static boolean AbilitiesBlockedForScrolling = false;
 
     private static int powerScrollCooldown = 0;
@@ -28,16 +36,46 @@ public class ModKeybindingHelper {
             PlayerEntity player = client.player;
 
             if (player != null) {
-                Ability ability = ((PlayerAbilities) player).myneheroes$getFirstAbility();
-                if (ability != null) {
-                    if (ModKeyBinds.useFirstAbility.isPressed() && ability.isUsable()) {
-                        if (!AbilitiesBlockedForScrolling) {
+                for (Map.Entry<Identifier, KeyBinding> entry : ModKeyBinds.abilities.entrySet()) {
+                    Identifier id = entry.getKey();
+                    KeyBinding key = entry.getValue();
+
+                    Ability ability = ((PlayerAbilities) player).myneheroes$getFilteredAbilities().stream().filter(abilityFiltered -> abilityFiltered.getId().equals(id)).findFirst().orElse(null);
+
+                    boolean wasPressed = abilitiesPressed.getOrDefault(key, false);
+
+                    if (ability != null) {
+                        if (key.isPressed() && ability.isUsable()) {
                             if (ability.canHold(player)) {
                                 ability.held(player);
+                                ClientPlayNetworking.send(new SpecificAbilityKeybindPayload(id, 1));
+                            }
+                            if (!wasPressed) {
+                                ability.pressed(player);
+                                ClientPlayNetworking.send(new SpecificAbilityKeybindPayload(id, 0));
+                            }
+                        } else if (wasPressed) {
+                            ability.released(player);
+                            ClientPlayNetworking.send(new SpecificAbilityKeybindPayload(id, 3));
+                        } else {
+                            ability.notPressed(player);
+                            ClientPlayNetworking.send(new SpecificAbilityKeybindPayload(id, 2));
+                        }
+                    }
+
+                    abilitiesPressed.put(key, key.isPressed());
+                }
+
+                Ability firstAbility = ((PlayerAbilities) player).myneheroes$getFirstAbility();
+                if (firstAbility != null) {
+                    if (ModKeyBinds.useFirstAbility.isPressed() && firstAbility.isUsable()) {
+                        if (!AbilitiesBlockedForScrolling) {
+                            if (firstAbility.canHold(player)) {
+                                firstAbility.held(player);
                                 ClientPlayNetworking.send(new AbilityKeybindPayload(0, 1));
                             }
                             if (!firstWasPressed) {
-                                ability.pressed(player);
+                                firstAbility.pressed(player);
                                 ClientPlayNetworking.send(new AbilityKeybindPayload(0, 0));
                             }
                         }
@@ -45,11 +83,11 @@ public class ModKeybindingHelper {
                         if (AbilitiesBlockedForScrolling) {
                             AbilitiesBlockedForScrolling = false;
                         } else {
-                            ability.released(player);
+                            firstAbility.released(player);
                             ClientPlayNetworking.send(new AbilityKeybindPayload(0, 3));
                         }
                     } else {
-                        ability.notPressed(player);
+                        firstAbility.notPressed(player);
                         ClientPlayNetworking.send(new AbilityKeybindPayload(0, 2));
                     }
                 }
@@ -57,16 +95,16 @@ public class ModKeybindingHelper {
                 firstWasPressed = ModKeyBinds.useFirstAbility.isPressed();
 
 
-                ability = ((PlayerAbilities) player).myneheroes$getSecondAbility();
-                if (ability != null) {
-                    if (ModKeyBinds.useSecondAbility.isPressed() && ability.isUsable()) {
+                Ability secondAbility = ((PlayerAbilities) player).myneheroes$getSecondAbility();
+                if (secondAbility != null) {
+                    if (ModKeyBinds.useSecondAbility.isPressed() && secondAbility.isUsable()) {
                         if (!AbilitiesBlockedForScrolling) {
-                            if (ability.canHold(player)) {
-                                ability.held(player);
+                            if (secondAbility.canHold(player)) {
+                                secondAbility.held(player);
                                 ClientPlayNetworking.send(new AbilityKeybindPayload(1, 1));
                             }
                             if (!secondWasPressed) {
-                                ability.pressed(player);
+                                secondAbility.pressed(player);
                                 ClientPlayNetworking.send(new AbilityKeybindPayload(1, 0));
                             }
                         }
@@ -74,11 +112,11 @@ public class ModKeybindingHelper {
                         if (AbilitiesBlockedForScrolling)  {
                             AbilitiesBlockedForScrolling = false;
                         } else {
-                            ability.released(player);
+                            secondAbility.released(player);
                             ClientPlayNetworking.send(new AbilityKeybindPayload(1, 3));
                         }
                     } else {
-                        ability.notPressed(player);
+                        secondAbility.notPressed(player);
                         ClientPlayNetworking.send(new AbilityKeybindPayload(1, 2));
                     }
                 }
@@ -86,16 +124,16 @@ public class ModKeybindingHelper {
                 secondWasPressed = ModKeyBinds.useSecondAbility.isPressed();
 
 
-                ability = ((PlayerAbilities) player).myneheroes$getThirdAbility();
-                if (ability != null) {
-                    if (ModKeyBinds.useThirdAbility.isPressed() && ability.isUsable()) {
-                        if (!AbilitiesBlockedForScrolling && ability.isUsable()) {
-                            if (ability.canHold(player)) {
-                                ability.held(player);
+                Ability thirdAbility = ((PlayerAbilities) player).myneheroes$getThirdAbility();
+                if (thirdAbility != null) {
+                    if (ModKeyBinds.useThirdAbility.isPressed() && thirdAbility.isUsable()) {
+                        if (!AbilitiesBlockedForScrolling && thirdAbility.isUsable()) {
+                            if (thirdAbility.canHold(player)) {
+                                thirdAbility.held(player);
                                 ClientPlayNetworking.send(new AbilityKeybindPayload(2, 1));
                             }
                             if (!thirdWasPressed) {
-                                ability.pressed(player);
+                                thirdAbility.pressed(player);
                                 ClientPlayNetworking.send(new AbilityKeybindPayload(2, 0));
                             }
                         }
@@ -103,11 +141,11 @@ public class ModKeybindingHelper {
                         if (AbilitiesBlockedForScrolling) {
                             AbilitiesBlockedForScrolling = false;
                         } else {
-                            ability.released(player);
+                            thirdAbility.released(player);
                             ClientPlayNetworking.send(new AbilityKeybindPayload(2, 3));
                         }
                     } else {
-                        ability.notPressed(player);
+                        thirdAbility.notPressed(player);
                         ClientPlayNetworking.send(new AbilityKeybindPayload(2, 2));
                     }
                 }
@@ -115,16 +153,16 @@ public class ModKeybindingHelper {
                 thirdWasPressed = ModKeyBinds.useThirdAbility.isPressed();
 
 
-                ability = ((PlayerAbilities) player).myneheroes$getFourthAbility();
-                if (ability != null) {
-                    if (ModKeyBinds.useFourthAbility.isPressed() && ability.isUsable()) {
-                        if (!AbilitiesBlockedForScrolling && ability.isUsable()) {
-                            if (ability.canHold(player)) {
-                                ability.held(player);
+                Ability fourthAbility = ((PlayerAbilities) player).myneheroes$getFourthAbility();
+                if (fourthAbility != null) {
+                    if (ModKeyBinds.useFourthAbility.isPressed() && fourthAbility.isUsable()) {
+                        if (!AbilitiesBlockedForScrolling && fourthAbility.isUsable()) {
+                            if (fourthAbility.canHold(player)) {
+                                fourthAbility.held(player);
                                 ClientPlayNetworking.send(new AbilityKeybindPayload(3, 1));
                             }
                             if (!fourthWasPressed) {
-                                ability.pressed(player);
+                                fourthAbility.pressed(player);
                                 ClientPlayNetworking.send(new AbilityKeybindPayload(3, 0));
                             }
                         }
@@ -132,11 +170,11 @@ public class ModKeybindingHelper {
                         if (AbilitiesBlockedForScrolling) {
                             AbilitiesBlockedForScrolling = false;
                         } else {
-                            ability.released(player);
+                            fourthAbility.released(player);
                             ClientPlayNetworking.send(new AbilityKeybindPayload(3, 3));
                         }
                     } else {
-                        ability.notPressed(player);
+                        fourthAbility.notPressed(player);
                         ClientPlayNetworking.send(new AbilityKeybindPayload(3, 2));
                     }
                 }
@@ -147,7 +185,7 @@ public class ModKeybindingHelper {
                 List<Ability> abilities = ((PlayerAbilities) player).myneheroes$getAbilities();
                 for (int i = 0; i < abilities.size(); i++) {
                     if (i < ((PlayerAbilities) player).myneheroes$getScrolledAbilityOffset() || i > ((PlayerAbilities) player).myneheroes$getScrolledAbilityOffset() + 3) {
-                        ability = abilities.get(i);
+                        Ability ability = abilities.get(i);
                         ability.notPressed(player);
                     }
                 }
