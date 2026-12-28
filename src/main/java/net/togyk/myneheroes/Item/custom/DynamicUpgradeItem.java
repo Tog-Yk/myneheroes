@@ -2,9 +2,12 @@ package net.togyk.myneheroes.Item.custom;
 
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.togyk.myneheroes.upgrade.Upgrade;
 
+import java.util.List;
 import java.util.function.Function;
 
 public class DynamicUpgradeItem extends UpgradeItem {
@@ -29,5 +32,17 @@ public class DynamicUpgradeItem extends UpgradeItem {
         }
 
         return null;
+    }
+
+    @Override
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        super.appendTooltip(stack, context, tooltip, type);
+        if (type.isAdvanced()) {
+            for (ArmorItem.Type armorType : ArmorItem.Type.values()) {
+                if (this.upgradeSupplier.apply(armorType) != null) {
+                    tooltip.add(Text.translatable("tooltip.myneheroes.upgrade_type." + armorType.asString()).formatted(Formatting.GRAY));
+                }
+            }
+        }
     }
 }

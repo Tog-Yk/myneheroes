@@ -1,5 +1,6 @@
 package net.togyk.myneheroes.Item.custom;
 
+import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
@@ -45,6 +46,15 @@ public class UpgradeItem extends Item implements UpgradeHolding {
         }
 
         super.appendTooltip(stack, context, tooltip, type);
-        tooltip.add(Text.translatable("tooltip.myneheroes.is_upgrade").formatted(Formatting.GRAY));
+        if (type.isAdvanced()) {
+            tooltip.add(Text.translatable("tooltip.myneheroes.upgrade_types").formatted(Formatting.GRAY));
+            if (this.upgrade != null) {
+                for (ArmorItem.Type armorType : this.upgrade.getCompatibleTypes()) {
+                    tooltip.add(Text.translatable("tooltip.myneheroes.upgrade_type." + armorType.asString()).formatted(Formatting.GRAY));
+                }
+            }
+        } else {
+            tooltip.add(Text.translatable("tooltip.myneheroes.is_upgrade").formatted(Formatting.GRAY));
+        }
     }
 }
