@@ -11,8 +11,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.shape.VoxelShape;
 import net.togyk.myneheroes.MyneHeroes;
 import net.togyk.myneheroes.ability.Abilities;
 import net.togyk.myneheroes.ability.Ability;
@@ -125,6 +127,148 @@ public abstract class PlayerAppliedAttributeMixin implements PlayerHoverFlightCo
         }
     }
 
+    @Unique
+    private boolean myneheroes$isTouchingWall() {
+        PlayerEntity player = (PlayerEntity) (Object) this;
+
+        Box playerBox = player.getBoundingBox();
+        double checkDistance = 0.01;
+
+        BlockPos min = BlockPos.ofFloored(playerBox.minX, playerBox.minY - 0.5, playerBox.minZ);
+        BlockPos max = BlockPos.ofFloored(playerBox.maxX, playerBox.maxY, playerBox.maxZ);
+
+//        boolean north = false;
+//        boolean east = false;
+//        boolean south = false;
+//        boolean west = false;
+//        boolean top = false;
+
+
+        Box northCollisionCheck = new Box(
+                playerBox.minX, playerBox.minY, playerBox.minZ - checkDistance,
+                playerBox.maxX, playerBox.maxY, playerBox.minZ
+        );
+
+        Box eastCollisionCheck = new Box(
+                playerBox.maxX, playerBox.minY, playerBox.minZ,
+                playerBox.maxX + checkDistance, playerBox.maxY, playerBox.maxZ
+        );
+
+        Box southCollisionCheck = new Box(
+                playerBox.minX, playerBox.minY, playerBox.maxZ,
+                playerBox.maxX, playerBox.maxY, playerBox.maxZ + checkDistance
+        );
+
+        Box westCollisionCheck = new Box(
+                playerBox.minX - checkDistance, playerBox.minY, playerBox.minZ,
+                playerBox.minX, playerBox.maxY, playerBox.maxZ
+        );
+
+        Box topCollisionCheck = new Box(
+                playerBox.minX, playerBox.maxY, playerBox.minZ,
+                playerBox.maxX, playerBox.maxY + checkDistance, playerBox.maxZ
+        );
+
+        // North (-Z)
+        for (BlockPos pos : BlockPos.iterate(
+                min,
+                new BlockPos(max.getX(), max.getY(), min.getZ() - 1))) {
+
+            BlockState state = player.getWorld().getBlockState(pos);
+            VoxelShape shape = state.getCollisionShape(player.getWorld(), pos);
+
+            if (!shape.isEmpty()) {
+                Box blockBox = shape.getBoundingBox().offset(pos);
+
+                if (northCollisionCheck.intersects(blockBox)) {
+//                    north = true;
+//                    break;
+                    return true;
+                }
+            }
+        }
+
+        // East (+X)
+        for (BlockPos pos : BlockPos.iterate(
+                new BlockPos(max.getX() + 1, min.getY(), min.getZ()),
+                max)) {
+
+            BlockState state = player.getWorld().getBlockState(pos);
+            VoxelShape shape = state.getCollisionShape(player.getWorld(), pos);
+
+            if (!shape.isEmpty()) {
+                Box blockBox = shape.getBoundingBox().offset(pos);
+
+                if (eastCollisionCheck.intersects(blockBox)) {
+//                    east = true;
+//                    break;
+                    return true;
+                }
+            }
+        }
+
+        // South (+Z)
+        for (BlockPos pos : BlockPos.iterate(
+                min,
+                new BlockPos(max.getX(), max.getY(), max.getZ() + 1))) {
+
+            BlockState state = player.getWorld().getBlockState(pos);
+            VoxelShape shape = state.getCollisionShape(player.getWorld(), pos);
+
+            if (!shape.isEmpty()) {
+                Box blockBox = shape.getBoundingBox().offset(pos);
+
+                if (southCollisionCheck.intersects(blockBox)) {
+//                    south = true;
+//                    break;
+                    return true;
+                }
+            }
+        }
+
+        // West (-X)
+        for (BlockPos pos : BlockPos.iterate(
+                new BlockPos(min.getX() - 1, min.getY(), min.getZ()),
+                max)) {
+
+            BlockState state = player.getWorld().getBlockState(pos);
+            VoxelShape shape = state.getCollisionShape(player.getWorld(), pos);
+
+            if (!shape.isEmpty()) {
+                Box blockBox = shape.getBoundingBox().offset(pos);
+
+                if (westCollisionCheck.intersects(blockBox)) {
+//                    west = true;
+//                    break;
+                    return true;
+                }
+            }
+        }
+
+        // Ceiling (+Y)
+        for (BlockPos pos : BlockPos.iterate(
+                new BlockPos(min.getX(), max.getY(), min.getZ()),
+                new BlockPos(max.getX(), max.getY(), max.getZ()))) {
+
+            BlockState state = player.getWorld().getBlockState(pos);
+            VoxelShape shape = state.getCollisionShape(player.getWorld(), pos);
+
+            if (!shape.isEmpty()) {
+                Box blockBox = shape.getBoundingBox().offset(pos);
+
+                if (topCollisionCheck.intersects(blockBox)) {
+//                    top = true;
+//                    break;
+                    return true;
+                }
+            }
+        }
+
+//        MyneHeroes.LOGGER.info("Collision:" + (north ? " North" : "") + (east ? " East" : "") + (south ? " South" : "") + (west ? " West" : "") + (top ? " Ceiling" : ""));
+//        return north || east || south || west || top;
+        return false;
+    }
+
     @Inject(at = @At("HEAD"), method = "tick")
     private void myneheroes$tick(CallbackInfo info) {
         PlayerEntity player = (PlayerEntity) (Object) this;
@@ -145,19 +289,45 @@ public abstract class PlayerAppliedAttributeMixin implements PlayerHoverFlightCo
             }
         }
 
-        if (player.horizontalCollision) {
-            for (Power power : powers) {
-                if (power.canWallClimb()) {
+
+        for (Power power : powers) {
+            if (power.canWallClimb()) {
+                if (myneheroes$isTouchingWall()) {
                     Vec3d velocity = player.getVelocity();
-                    if (player.isSneaking()) {
-                        // Stick to wall vertically
-                        player.setVelocity(velocity.x, Math.max(player.getVelocity().y, 0), velocity.z);
-                    } else {
+                    player.setVelocity(velocity.x, Math.max(player.getVelocity().y, 0), velocity.z);
+                    if (player.horizontalCollision) { //todo check for jumping input
+                        if (!player.isSneaking()) {
+                            // Climb if jumping
+                            double movementSpeed = player.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+                            double climbSpeed = movementSpeed * 0.90;
+
+                            player.setVelocity(velocity.x, climbSpeed, velocity.z);
+
+                            // Play footstep sound
+                            Direction direction = Direction.fromVector((int) velocity.x, 0, (int) velocity.z);
+
+                            if (direction == null || direction == Direction.UP || direction == Direction.DOWN) {
+                                direction = player.getHorizontalFacing();
+                            }
+
+                            if (myneheroes$wallClimbSoundCooldown == 0) {
+                                BlockPos pos = BlockPos.ofFloored(player.getPos()).offset(direction);
+                                BlockState state = player.getWorld().getBlockState(pos);
+                                BlockSoundGroup sound = state.getSoundGroup();
+
+                                player.playSound(sound.getStepSound(), sound.getVolume() * 0.75F, sound.getPitch());
+
+                                myneheroes$wallClimbSoundCooldown = (int) (8 / (climbSpeed / 0.09));
+                            } else {
+                                myneheroes$wallClimbSoundCooldown -= 1;
+                            }
+                        }
+                    } else if (player.isSneaking()) {
                         // Climb if jumping
                         double movementSpeed = player.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED);
                         double climbSpeed = movementSpeed * 0.90;
 
-                        player.setVelocity(velocity.x, climbSpeed, velocity.z);
+                        player.setVelocity(velocity.x, -climbSpeed, velocity.z);
 
                         // Play footstep sound
                         Direction direction = Direction.fromVector((int) velocity.x, 0, (int) velocity.z);
@@ -182,6 +352,7 @@ public abstract class PlayerAppliedAttributeMixin implements PlayerHoverFlightCo
 
                     break;
                 }
+                break;
             }
         }
 
