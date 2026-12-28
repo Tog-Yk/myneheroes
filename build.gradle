@@ -42,8 +42,8 @@ dependencies {
     modCompileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:16.0.777"
     modRuntimeOnly "me.shedaniel:RoughlyEnoughItems-fabric:16.0.777"
 
-    modCompileOnly("io.wispforest:accessories-fabric:${project.accessories_version}+${project.minecraft_version}")
-    modRuntimeOnly("io.wispforest:accessories-fabric:${project.accessories_version}+${project.minecraft_version}")
+    modCompileOnly("io.wispforest:accessories-fabric:${project.accessories_version}")
+    modRuntimeOnly("io.wispforest:accessories-fabric:${project.accessories_version}")
 
     modRuntimeOnly "vazkii.patchouli:Patchouli:${project.patchouli_version}"
 
