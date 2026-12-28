@@ -26,17 +26,17 @@ public class Powers {
     ));
 
     public static SpeedsterPower SPEEDSTER = registerPower(new SpeedsterPower(Identifier.of(MyneHeroes.MOD_ID, "speedster"), 0xFFFFDE3A, List.of(Abilities.TOGGLE_OR_CONFIGURE_SPEED, Abilities.TOGGLE_PHASING), 15,
-            new Power.Settings().damageMultiplier(1.10),
+            new Power.Settings().damageMultiplier(1.10).canWallCrawl(),
             new Power.attributeModifiers()
                     .addAttributeModifier(EntityAttributes.GENERIC_MAX_HEALTH, Identifier.of(MyneHeroes.MOD_ID, "speedster.health"), EntityAttributeModifier.Operation.ADD_VALUE, () -> 2.0D)
     ));
 
     public static Power SPIDER = registerPower(new Power(Identifier.of(MyneHeroes.MOD_ID, "spider"), 0xFFFF3A3A, List.of(Abilities.SPIDER_SENSE),
-            new Power.Settings().damageMultiplier(1.55).armor(3).canWallCrawl(),
+            new Power.Settings().damageMultiplier(1.55).armor(3).canWallGrab().canWallWalk().canWallCrawl(),
             new Power.attributeModifiers().addAttributeModifier(EntityAttributes.GENERIC_FALL_DAMAGE_MULTIPLIER, Identifier.of(MyneHeroes.MOD_ID, "spider.fall_damage"), EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, () -> -1.0D)
     ));
     public static Power SPIDER_ORGANIC_WEBBING = registerPower(new Power(Identifier.of(MyneHeroes.MOD_ID, "spider_organic_webbing"), 0xFFFF3A3A, List.of(Abilities.SPIDER_SENSE, Abilities.ORGANIC_WEBBING),
-            new Power.Settings().damageMultiplier(1.55).armor(3).canWallCrawl(),
+            new Power.Settings().damageMultiplier(1.55).armor(3).canWallGrab().canWallWalk().canWallCrawl(),
             new Power.attributeModifiers().addAttributeModifier(EntityAttributes.GENERIC_FALL_DAMAGE_MULTIPLIER, Identifier.of(MyneHeroes.MOD_ID, "spider_organic_webbing.fall_damage"), EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, () -> -1.0D)
     ));
 
@@ -60,7 +60,7 @@ public class Powers {
     ));
 
     public static DyeableTransformationPower HULK = registerPower(new DyeableTransformationPower(Identifier.of(MyneHeroes.MOD_ID, "hulk"), 40, 0xFF95B561, false, List.of(Abilities.RAGE, Abilities.TRANSFORM),
-            new Power.Settings().damageMultiplier(2).armor(8).overridesSkin().tintableSkinColor(0x95B561).canSuperJump(),
+            new Power.Settings().damageMultiplier(2).armor(8).overridesSkin().tintableSkinColor(0x95B561).canSuperJump().canWallGrab(),
             new DyeableTransformationPower.transformationAttributeModifiers()
                     .addAttributeModifier(EntityAttributes.GENERIC_MOVEMENT_SPEED, Identifier.of(MyneHeroes.MOD_ID, "hulk.speed"), EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, () -> 0.2D)
                     .addAttributeModifier(EntityAttributes.GENERIC_SCALE, Identifier.of(MyneHeroes.MOD_ID, "hulk.scale"), EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, () -> 0.5D)
