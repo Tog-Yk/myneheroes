@@ -37,6 +37,7 @@ public class ModMessages {
     public static final Identifier KEYBIND_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "keybind");
     public static final Identifier SPECIFIC_KEYBIND_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "specific_keybind");
     public static final Identifier ABILITY_SCROLL_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "ability_scroll");
+    public static final Identifier SPECIFIC_ABILITY_SCROLL_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "specific_ability_scroll");
     public static final Identifier LIGHT_LEVELER_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "light_leveler");
     public static final Identifier MISSED_SWING_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "missed_swing");
     public static final Identifier MISSED_INTERACTION_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "missed_interaction");
@@ -157,7 +158,18 @@ public class ModMessages {
                         ability = ((PlayerAbilities) context.player()).myneheroes$getFourthAbility();
                     }
                 }
-                if (ability.isUsable() && ability instanceof ScrollableAbility scrollableAbility) {
+                if (ability instanceof ScrollableAbility scrollableAbility && ability.isUsable()) {
+                    scrollableAbility.scroll(payload.mouseX(), payload.mouseY(), payload.vScroll(), payload.hScroll());
+                }
+            });
+        });
+        PayloadTypeRegistry.playC2S().register(SpecificAbilityScrollPayload.ID, SpecificAbilityScrollPayload.CODEC);
+
+        ServerPlayNetworking.registerGlobalReceiver(SpecificAbilityScrollPayload.ID, (payload, context) -> {
+            context.server().execute(() -> {
+                // logic for pressing a keybind
+                Ability ability = ((PlayerAbilities) context.player()).myneheroes$getFilteredAbilities().stream().filter(abilityFiltered -> abilityFiltered.getId().equals(payload.abilityId())).findFirst().orElse(null);
+                if (ability instanceof ScrollableAbility scrollableAbility && ability.isUsable()) {
                     scrollableAbility.scroll(payload.mouseX(), payload.mouseY(), payload.vScroll(), payload.hScroll());
                 }
             });
