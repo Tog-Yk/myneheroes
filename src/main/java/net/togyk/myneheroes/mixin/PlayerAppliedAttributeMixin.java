@@ -128,6 +128,25 @@ public abstract class PlayerAppliedAttributeMixin implements PlayerHoverFlightCo
     }
 
     @Unique
+    private boolean checkCollision(Iterable<BlockPos> blockPosIterator, Box box) {
+        for (BlockPos pos : blockPosIterator) {
+
+            PlayerEntity player = (PlayerEntity) (Object) this;
+            BlockState state = player.getWorld().getBlockState(pos);
+            VoxelShape shape = state.getCollisionShape(player.getWorld(), pos);
+
+            if (!shape.isEmpty()) {
+                Box blockBox = shape.getBoundingBox().offset(pos);
+
+                if (box.intersects(blockBox)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Unique
     private boolean myneheroes$isTouchingWall() {
         PlayerEntity player = (PlayerEntity) (Object) this;
 
@@ -170,98 +189,58 @@ public abstract class PlayerAppliedAttributeMixin implements PlayerHoverFlightCo
         );
 
         // North (-Z)
-        for (BlockPos pos : BlockPos.iterate(
-                min,
-                new BlockPos(max.getX(), max.getY(), min.getZ() - 1))) {
-
-            BlockState state = player.getWorld().getBlockState(pos);
-            VoxelShape shape = state.getCollisionShape(player.getWorld(), pos);
-
-            if (!shape.isEmpty()) {
-                Box blockBox = shape.getBoundingBox().offset(pos);
-
-                if (northCollisionCheck.intersects(blockBox)) {
-//                    north = true;
-//                    break;
-                    return true;
-                }
-            }
+        if (checkCollision(
+                BlockPos.iterate(
+                        min,
+                        new BlockPos(max.getX(), max.getY(), min.getZ() - 1)),
+                northCollisionCheck)) {
+//            north = true;
+//            break;
+            return true;
         }
 
         // East (+X)
-        for (BlockPos pos : BlockPos.iterate(
-                new BlockPos(max.getX() + 1, min.getY(), min.getZ()),
-                max)) {
-
-            BlockState state = player.getWorld().getBlockState(pos);
-            VoxelShape shape = state.getCollisionShape(player.getWorld(), pos);
-
-            if (!shape.isEmpty()) {
-                Box blockBox = shape.getBoundingBox().offset(pos);
-
-                if (eastCollisionCheck.intersects(blockBox)) {
-//                    east = true;
-//                    break;
-                    return true;
-                }
-            }
+        if (checkCollision(
+                BlockPos.iterate(
+                        new BlockPos(max.getX() + 1, min.getY(), min.getZ()),
+                        max),
+                eastCollisionCheck)) {
+//            east = true;
+//            break;
+            return true;
         }
 
         // South (+Z)
-        for (BlockPos pos : BlockPos.iterate(
-                min,
-                new BlockPos(max.getX(), max.getY(), max.getZ() + 1))) {
-
-            BlockState state = player.getWorld().getBlockState(pos);
-            VoxelShape shape = state.getCollisionShape(player.getWorld(), pos);
-
-            if (!shape.isEmpty()) {
-                Box blockBox = shape.getBoundingBox().offset(pos);
-
-                if (southCollisionCheck.intersects(blockBox)) {
-//                    south = true;
-//                    break;
-                    return true;
-                }
-            }
+        if (checkCollision(
+                BlockPos.iterate(
+                        min,
+                        new BlockPos(max.getX(), max.getY(), max.getZ() + 1)),
+                southCollisionCheck)) {
+//            south = true;
+//            break;
+            return true;
         }
 
         // West (-X)
-        for (BlockPos pos : BlockPos.iterate(
-                new BlockPos(min.getX() - 1, min.getY(), min.getZ()),
-                max)) {
-
-            BlockState state = player.getWorld().getBlockState(pos);
-            VoxelShape shape = state.getCollisionShape(player.getWorld(), pos);
-
-            if (!shape.isEmpty()) {
-                Box blockBox = shape.getBoundingBox().offset(pos);
-
-                if (westCollisionCheck.intersects(blockBox)) {
-//                    west = true;
-//                    break;
-                    return true;
-                }
-            }
+        if (checkCollision(
+                BlockPos.iterate(
+                        new BlockPos(min.getX() - 1, min.getY(), min.getZ()),
+                        max),
+                westCollisionCheck)) {
+//            west = true;
+//            break;
+            return true;
         }
 
         // Ceiling (+Y)
-        for (BlockPos pos : BlockPos.iterate(
-                new BlockPos(min.getX(), max.getY(), min.getZ()),
-                new BlockPos(max.getX(), max.getY(), max.getZ()))) {
-
-            BlockState state = player.getWorld().getBlockState(pos);
-            VoxelShape shape = state.getCollisionShape(player.getWorld(), pos);
-
-            if (!shape.isEmpty()) {
-                Box blockBox = shape.getBoundingBox().offset(pos);
-
-                if (topCollisionCheck.intersects(blockBox)) {
-//                    top = true;
-//                    break;
-                    return true;
-                }
-            }
+        if (checkCollision(
+                BlockPos.iterate(
+                        new BlockPos(min.getX(), max.getY(), min.getZ()),
+                        new BlockPos(max.getX(), max.getY(), max.getZ())),
+                topCollisionCheck)) {
+//            top = true;
+//            break;
+            return true;
         }
 
 //        MyneHeroes.LOGGER.info("Collision:" + (north ? " North" : "") + (east ? " East" : "") + (south ? " South" : "") + (west ? " West" : "") + (top ? " Ceiling" : ""));
@@ -275,26 +254,52 @@ public abstract class PlayerAppliedAttributeMixin implements PlayerHoverFlightCo
 
         List<Power> powers = PowerData.getPowers(player);
 
-        if (!player.isSpectator()) {
-            for (Power power : powers) {
-                if (power.isPhasing()) {
-                    BlockPos eyePos = BlockPos.ofFloored(player.getEyePos());
-                    BlockState state = player.getWorld().getBlockState(eyePos);
+        boolean isPhasing = false;
+        boolean canWallHang = false;
+        boolean canWallWalk = false;
+        boolean canWallClimb = false;
 
-                    if (!state.isAir() && !state.getCollisionShape(player.getWorld(), eyePos).isEmpty()) {
-                        player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 21, 0, false, false, false));
-                    }
-                    break;
+        for (Power power : powers) {
+            if (power.isPhasing()) {
+                isPhasing = true;
+            }
+            if (power.canWallHang()) {
+                canWallHang = true;
+            }
+            if (power.canWallWalk()) {
+                canWallWalk = true;
+            }
+            if (power.canWallClimb()) {
+                canWallClimb = true;
+            }
+        }
+        if (!player.isSpectator()) {
+            if (isPhasing) {
+                BlockPos eyePos = BlockPos.ofFloored(player.getEyePos());
+                BlockState state = player.getWorld().getBlockState(eyePos);
+
+                if (!state.isAir() && !state.getCollisionShape(player.getWorld(), eyePos).isEmpty()) {
+                    player.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 21, 0, false, false, false));
                 }
             }
         }
 
 
-        for (Power power : powers) {
-            if (power.canWallClimb()) {
-                if (myneheroes$isTouchingWall()) {
+
+
+        if (canWallHang || canWallWalk || canWallClimb) {
+            if (myneheroes$isTouchingWall()) {
+                if (canWallHang) {
                     Vec3d velocity = player.getVelocity();
-                    player.setVelocity(velocity.x, Math.max(player.getVelocity().y, 0), velocity.z);
+                    player.setVelocity(velocity.x, Math.max(velocity.y, 0), velocity.z);
+                }
+                if (!canWallWalk) {
+                    Vec3d velocity = player.getVelocity();
+                    player.setVelocity(velocity.x * 0.1, velocity.y, velocity.z * 0.1);
+                }
+
+                if (canWallClimb) {
+                    Vec3d velocity = player.getVelocity();
                     if (player.horizontalCollision) { //todo check for jumping input
                         if (!player.isSneaking()) {
                             // Climb if jumping
@@ -349,10 +354,7 @@ public abstract class PlayerAppliedAttributeMixin implements PlayerHoverFlightCo
                         }
                     }
                     player.fallDistance = 0;
-
-                    break;
                 }
-                break;
             }
         }
 

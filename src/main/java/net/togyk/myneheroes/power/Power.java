@@ -124,6 +124,12 @@ public class Power {
         return 0;
     }
 
+    public boolean canWallHang() {
+        return settings.canWallHang && this.holder != null && !this.holder.isOnGround();
+    }
+    public boolean canWallWalk() {
+        return settings.canWallWalk && this.holder != null && !this.holder.isOnGround();
+    }
     public boolean canWallClimb() {
         return settings.canWallCrawl && this.holder != null && !this.holder.isOnGround();
     }
@@ -276,6 +282,8 @@ public class Power {
         public boolean canFly = false;
         public double flyingUnlocksAt = 0.05;
 
+        public boolean canWallHang = false;
+        public boolean canWallWalk = false;
         public boolean canWallCrawl = false;
 
         public double textureInterval = 1.00;
@@ -337,6 +345,16 @@ public class Power {
 
         public Power.Settings dampenedByMetaDampeners() {
             this.isDampenedByMetaDampeners = true;
+            return this;
+        }
+
+        public Power.Settings canWallGrab() {
+            this.canWallHang = true;
+            return this;
+        }
+
+        public Power.Settings canWallWalk() {
+            this.canWallWalk = true;
             return this;
         }
 
