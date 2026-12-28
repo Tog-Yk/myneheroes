@@ -141,7 +141,7 @@ public class ModItems {
     public static final Item EXO_SKELETON = registerItem("exo_skeleton",
             new DynamicUpgradeItem(type -> {
                 switch (type) {
-                    case BODY, CHESTPLATE -> {
+                    case CHESTPLATE -> {
                         return Upgrades.STRENGTH_BOOST;
                     }
                     case LEGGINGS -> {
