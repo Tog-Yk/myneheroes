@@ -35,6 +35,7 @@ public class ModMessages {
     public static final Identifier BLOCKPOS_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "block_pos");
     public static final Identifier COLOR_ITEM_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "color_item");
     public static final Identifier KEYBIND_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "keybind");
+    public static final Identifier SPECIFIC_KEYBIND_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "specific_keybind");
     public static final Identifier ABILITY_SCROLL_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "ability_scroll");
     public static final Identifier LIGHT_LEVELER_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "light_leveler");
     public static final Identifier MISSED_SWING_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "missed_swing");
@@ -97,6 +98,42 @@ public class ModMessages {
                 }
             });
         });
+
+
+        PayloadTypeRegistry.playC2S().register(SpecificAbilityKeybindPayload.ID, SpecificAbilityKeybindPayload.CODEC);
+
+        ServerPlayNetworking.registerGlobalReceiver(SpecificAbilityKeybindPayload.ID, (payload, context) -> {
+            context.server().execute(() -> {
+                // logic for pressing a keybind
+                Ability ability = ((PlayerAbilities) context.player()).myneheroes$getFilteredAbilities().stream().filter(abilityFiltered -> abilityFiltered.getId().equals(payload.abilityId())).findFirst().orElse(null);
+                if (ability != null) {
+                    switch (payload.type()) {
+                        case 0: {
+                            if (ability.isUsable()) {
+                                ability.pressed(context.player());
+                            }
+                            break;
+                        }
+                        case 1: {
+                            if (ability.isUsable()) {
+                                ability.held(context.player());
+                            }
+                            break;
+                        }
+                        case 2: {
+                            ability.notPressed(context.player());
+                            break;
+                        }
+                        case 3: {
+                            ability.released(context.player());
+                            break;
+                        }
+                    }
+                }
+            });
+        });
+
+
         PayloadTypeRegistry.playC2S().register(AbilityScrollPayload.ID, AbilityScrollPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(AbilityScrollPayload.ID, (payload, context) -> {
