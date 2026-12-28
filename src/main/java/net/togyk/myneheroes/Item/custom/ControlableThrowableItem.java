@@ -1,9 +1,6 @@
 package net.togyk.myneheroes.Item.custom;
 
 import com.google.common.base.Predicates;
-import net.fabricmc.fabric.api.item.v1.EnchantingContext;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -14,7 +11,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterial;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
@@ -32,7 +28,6 @@ import net.togyk.myneheroes.component.ModDataComponentTypes;
 import net.togyk.myneheroes.entity.CallableStationaryItemEntity;
 import net.togyk.myneheroes.entity.CallableThrownItemEntity;
 import net.togyk.myneheroes.entity.StationaryItemEntity;
-import net.togyk.myneheroes.util.ModTags;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,17 +70,6 @@ public class ControlableThrowableItem extends SwordItem implements StationaryIte
     @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
         return place(context);
-    }
-
-    @Override
-    public boolean canBeEnchantedWith(ItemStack stack, RegistryEntry<Enchantment> enchantment, EnchantingContext context) {
-        boolean canBeEnchant = super.canBeEnchantedWith(stack, enchantment, context);
-        boolean isRiptide = enchantment.matchesKey(Enchantments.RIPTIDE);
-        boolean isChanneling = enchantment.matchesKey(Enchantments.RIPTIDE);
-        boolean isImpaling = enchantment.matchesKey(Enchantments.IMPALING);
-        boolean inTag = stack.isIn(ModTags.Items.ONLY_LOYALTY);
-        boolean isLoyaltyCompatible = (!inTag || (!isRiptide && !isChanneling && !isImpaling));
-        return canBeEnchant && isLoyaltyCompatible;
     }
 
     @Override

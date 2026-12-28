@@ -169,11 +169,7 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ModItems.COSMIC_SHIELD)
         ;
 
-        getOrCreateTagBuilder(ItemTags.TRIDENT_ENCHANTABLE)
-                .addTag(ModTags.Items.ONLY_LOYALTY)
-        ;
-
-        getOrCreateTagBuilder(ModTags.Items.ONLY_LOYALTY)
+        getOrCreateTagBuilder(ModTags.Items.LOYALTY)
                 .add(ModItems.MJOLNIR)
 
                 .add(ModItems.VIBRANIUM_SHIELD)
