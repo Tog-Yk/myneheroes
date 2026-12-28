@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
@@ -13,6 +14,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
+import net.togyk.myneheroes.Item.custom.DyeableAdvancedArmorWithFaceplateItem;
 import net.togyk.myneheroes.Item.custom.DyeableItem;
 import net.togyk.myneheroes.Item.custom.LightableItem;
 import net.togyk.myneheroes.Item.custom.UpgradableItem;
@@ -20,6 +22,7 @@ import net.togyk.myneheroes.MyneHeroes;
 import net.togyk.myneheroes.ability.*;
 import net.togyk.myneheroes.block.entity.ArmorDyeingBlockEntity;
 import net.togyk.myneheroes.block.entity.ArmorLightLevelerBlockEntity;
+import net.togyk.myneheroes.component.ModDataComponentTypes;
 import net.togyk.myneheroes.event.MissedInteractionCallback;
 import net.togyk.myneheroes.event.MissedSwingCallback;
 import net.togyk.myneheroes.power.Power;
@@ -48,6 +51,7 @@ public class ModMessages {
     public static final Identifier SAVE_UPGRADE_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "save_upgrade");
     public static final Identifier WORTHINESS_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "worthiness");
     public static final Identifier SET_HOVER_FLYING_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "set_hover_flying");
+    public static final Identifier TOGGLE_FACEPLATE_PACKET_ID = Identifier.of(MyneHeroes.MOD_ID, "toggle_faceplate");
 
     public static void registerServerMessages() {
         PayloadTypeRegistry.playC2S().register(AbilityKeybindPayload.ID, AbilityKeybindPayload.CODEC);
@@ -324,6 +328,20 @@ public class ModMessages {
             context.server().execute(() -> {
                 ((PlayerHoverFlightControl) context.player()).myneheroes$setHoverFlying(payload.flying());
                 context.player().stopFallFlying();
+            });
+        });
+
+
+        PayloadTypeRegistry.playC2S().register(ToggleFaceplatePayload.ID, ToggleFaceplatePayload.CODEC);
+
+        ServerPlayNetworking.registerGlobalReceiver(ToggleFaceplatePayload.ID, (payload, context) -> {
+            context.server().execute(() -> {
+                PlayerEntity player = context.player();
+                ItemStack stack = player.getEquippedStack(EquipmentSlot.HEAD);
+                if (stack.getItem() instanceof DyeableAdvancedArmorWithFaceplateItem item) {
+                    boolean isOpening = stack.getOrDefault(ModDataComponentTypes.IS_OPENING, true);
+                    stack.set(ModDataComponentTypes.IS_OPENING, !isOpening);
+                }
             });
         });
     }

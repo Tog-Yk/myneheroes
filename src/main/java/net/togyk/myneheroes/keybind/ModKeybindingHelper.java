@@ -9,10 +9,7 @@ import net.minecraft.util.Identifier;
 import net.togyk.myneheroes.ability.Ability;
 import net.togyk.myneheroes.ability.ScrollableAbility;
 import net.togyk.myneheroes.event.MouseScrollCallback;
-import net.togyk.myneheroes.networking.AbilityKeybindPayload;
-import net.togyk.myneheroes.networking.AbilityScrollPayload;
-import net.togyk.myneheroes.networking.SpecificAbilityKeybindPayload;
-import net.togyk.myneheroes.networking.SpecificAbilityScrollPayload;
+import net.togyk.myneheroes.networking.*;
 import net.togyk.myneheroes.util.ClientScrollData;
 import net.togyk.myneheroes.util.PlayerAbilities;
 
@@ -27,6 +24,8 @@ public class ModKeybindingHelper {
     private static boolean fourthWasPressed = false;
 
     public static Map<KeyBinding, Boolean> abilitiesPressed = new HashMap<>();
+
+    private static boolean toggleFaceplateWasPressed = false;
 
     private static boolean AbilitiesBlockedForScrolling = false;
 
@@ -202,6 +201,15 @@ public class ModKeybindingHelper {
                     }
                 } else {
                     powerScrollCooldown--;
+                }
+
+                if (ModKeyBinds.toggleFaceplate.isPressed()) {
+                    if (!toggleFaceplateWasPressed) {
+                        ClientPlayNetworking.send(new ToggleFaceplatePayload());
+                    }
+                    toggleFaceplateWasPressed = true;
+                } else {
+                    toggleFaceplateWasPressed = false;
                 }
             }
         });

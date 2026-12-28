@@ -26,6 +26,8 @@ public class ModKeyBinds {
 
     public static Map<Identifier, KeyBinding> abilities = new HashMap<>();
 
+    public static KeyBinding toggleFaceplate;
+
     public static void registerKeyBinds() {
         MyneHeroes.LOGGER.info("Registering Keybinds for " + MyneHeroes.MOD_ID);
         useFirstAbility = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -85,5 +87,12 @@ public class ModKeyBinds {
                     ))
             );
         }
+
+        toggleFaceplate = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.myneheroes.toggle_faceplate", //translatable key
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_UNKNOWN, // Default key of: down
+                "key.category.myneheroes" // keybind category
+        ));
     }
 }
