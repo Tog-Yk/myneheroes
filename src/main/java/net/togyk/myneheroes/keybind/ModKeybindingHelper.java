@@ -12,6 +12,7 @@ import net.togyk.myneheroes.event.MouseScrollCallback;
 import net.togyk.myneheroes.networking.AbilityKeybindPayload;
 import net.togyk.myneheroes.networking.AbilityScrollPayload;
 import net.togyk.myneheroes.networking.SpecificAbilityKeybindPayload;
+import net.togyk.myneheroes.networking.SpecificAbilityScrollPayload;
 import net.togyk.myneheroes.util.ClientScrollData;
 import net.togyk.myneheroes.util.PlayerAbilities;
 
@@ -223,30 +224,43 @@ public class ModKeybindingHelper {
                 (client, mouseX, mouseY, hScroll, vScroll) -> {
                     PlayerEntity player = client.player;
                     if (client.currentScreen == null && player != null && !AbilitiesBlockedForScrolling) {
+                        for (Map.Entry<Identifier, KeyBinding> entry : ModKeyBinds.abilities.entrySet()) {
+                            Identifier id = entry.getKey();
+                            KeyBinding keyBinding = entry.getValue();
+
+                            if (keyBinding.isPressed()) {
+                                Ability ability = ((PlayerAbilities) player).myneheroes$getFilteredAbilities().stream().filter(abilityFiltered -> abilityFiltered.getId().equals(id)).findFirst().orElse(null);
+
+                                if (ability instanceof ScrollableAbility scrollableAbility && ability.isUsable()) {
+                                    ClientPlayNetworking.send(new SpecificAbilityScrollPayload(id, mouseX, mouseY, vScroll, hScroll));
+                                    if (scrollableAbility.scroll(mouseX, mouseY, vScroll, hScroll)) return true;
+                                }
+                            }
+                        }
                         if (ModKeyBinds.useFirstAbility.isPressed()) {
                             Ability ability = ((PlayerAbilities) player).myneheroes$getFirstAbility();
-                            if (ability.isUsable() && ability instanceof ScrollableAbility scrollableAbility) {
+                            if (ability instanceof ScrollableAbility scrollableAbility && ability.isUsable()) {
                                 ClientPlayNetworking.send(new AbilityScrollPayload(0, mouseX, mouseY, vScroll, hScroll));
                                 if (scrollableAbility.scroll(mouseX, mouseY, vScroll, hScroll)) return true;
                             }
                         }
                         if (ModKeyBinds.useSecondAbility.isPressed()) {
                             Ability ability = ((PlayerAbilities) player).myneheroes$getSecondAbility();
-                            if (ability.isUsable() && ability instanceof ScrollableAbility scrollableAbility) {
+                            if (ability instanceof ScrollableAbility scrollableAbility && ability.isUsable()) {
                                 ClientPlayNetworking.send(new AbilityScrollPayload(1, mouseX, mouseY, vScroll, hScroll));
                                 if (scrollableAbility.scroll(mouseX, mouseY, vScroll, hScroll)) return true;
                             }
                         }
                         if (ModKeyBinds.useThirdAbility.isPressed()) {
                             Ability ability = ((PlayerAbilities) player).myneheroes$getThirdAbility();
-                            if (ability.isUsable() && ability instanceof ScrollableAbility scrollableAbility) {
+                            if (ability instanceof ScrollableAbility scrollableAbility && ability.isUsable()) {
                                 ClientPlayNetworking.send(new AbilityScrollPayload(2, mouseX, mouseY, vScroll, hScroll));
                                 if (scrollableAbility.scroll(mouseX, mouseY, vScroll, hScroll)) return true;
                             }
                         }
                         if (ModKeyBinds.useFourthAbility.isPressed()) {
                             Ability ability = ((PlayerAbilities) player).myneheroes$getFourthAbility();
-                            if (ability.isUsable() && ability instanceof ScrollableAbility scrollableAbility) {
+                            if (ability instanceof ScrollableAbility scrollableAbility && ability.isUsable()) {
                                 ClientPlayNetworking.send(new AbilityScrollPayload(3, mouseX, mouseY, vScroll, hScroll));
                                 return scrollableAbility.scroll(mouseX, mouseY, vScroll, hScroll);
                             }
