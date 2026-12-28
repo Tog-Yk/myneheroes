@@ -59,7 +59,7 @@ public class Powers {
                     .addAttributeModifier(EntityAttributes.GENERIC_MAX_HEALTH, Identifier.of(MyneHeroes.MOD_ID, "avatar_of_bast.health"), EntityAttributeModifier.Operation.ADD_VALUE, () -> 4.0D)
     ));
 
-    public static DyeableTransformationPower HULK = registerPower(new DyeableTransformationPower(Identifier.of(MyneHeroes.MOD_ID, "hulk"), 40, 0xFF95B561, false, List.of(Abilities.RAGE, Abilities.TRANSFORM),
+    public static DyeableTransformationPower HULK = registerPower(new DyeableTransformationPower(Identifier.of(MyneHeroes.MOD_ID, "hulk"), 40, 0xFF95B561, false, List.of(Abilities.TRANSFORM), List.of(), List.of(Abilities.RAGE),
             new Power.Settings().damageMultiplier(2).armor(8).overridesSkin().tintableSkinColor(0x95B561).canSuperJump().canWallGrab(),
             new DyeableTransformationPower.transformationAttributeModifiers()
                     .addAttributeModifier(EntityAttributes.GENERIC_MOVEMENT_SPEED, Identifier.of(MyneHeroes.MOD_ID, "hulk.speed"), EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, () -> 0.2D)

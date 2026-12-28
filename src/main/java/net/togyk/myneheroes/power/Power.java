@@ -193,7 +193,7 @@ public class Power {
     }
 
     public void saveAbilitiesDoNotAdd(List<Ability> abilities) {
-        List<Ability> currentAbilities = this.getAbilities();
+        List<Ability> currentAbilities = this.abilities;
         List<Identifier> ids = currentAbilities.stream().map(Ability::getId).toList();
 
         for (Ability ability : abilities) {

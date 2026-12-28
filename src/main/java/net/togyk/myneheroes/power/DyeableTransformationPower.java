@@ -18,7 +18,11 @@ public class DyeableTransformationPower extends TransformationPower implements U
     private List<Upgrade> upgrades = new ArrayList<>();
 
     public DyeableTransformationPower(Identifier id, int maxTransformationTime, int color, boolean differentColorForEmmisive, List<Ability> abilities, Settings settings, transformationAttributeModifiers attributeModifiers) {
-        super(id, maxTransformationTime, color, abilities, settings, attributeModifiers);
+        this(id, maxTransformationTime, color, differentColorForEmmisive, abilities, List.of(), List.of(), settings, attributeModifiers);
+    }
+
+    public DyeableTransformationPower(Identifier id, int maxTransformationTime, int color, boolean differentColorForEmmisive, List<Ability> commonAbilities, List<Ability> notTransformedAbilities, List<Ability> transformedAbilities, Settings settings, transformationAttributeModifiers attributeModifiers) {
+        super(id, maxTransformationTime, color, commonAbilities, notTransformedAbilities, transformedAbilities, settings, attributeModifiers);
         this.differentColorForEmmisive = differentColorForEmmisive;
     }
 
@@ -92,6 +96,6 @@ public class DyeableTransformationPower extends TransformationPower implements U
 
     @Override
     public DyeableTransformationPower copy() {
-        return new DyeableTransformationPower(id, maxTransformationTime, color, differentColorForEmmisive, List.copyOf(this.abilities), settings, attributeModifiers);
+        return new DyeableTransformationPower(id, maxTransformationTime, color, differentColorForEmmisive, List.copyOf(this.abilities), notTransformedAbilities, transformedAbilities, settings, attributeModifiers);
     }
 }

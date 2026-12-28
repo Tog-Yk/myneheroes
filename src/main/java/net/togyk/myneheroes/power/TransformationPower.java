@@ -4,12 +4,16 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.entity.attribute.*;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.togyk.myneheroes.MyneHeroes;
 import net.togyk.myneheroes.ability.Ability;
 import net.togyk.myneheroes.ability.AttributeModifierAbility;
+import net.togyk.myneheroes.util.AbilityUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -22,8 +26,18 @@ public class TransformationPower extends Power implements VariableLinkedPower {
 
     protected final transformationAttributeModifiers attributeModifiers;
 
+    protected List<Ability> notTransformedAbilities;
+    protected List<Ability> transformedAbilities;
+
     public TransformationPower(Identifier id, int maxTransformationTime, int color, List<Ability> abilities, Settings settings, transformationAttributeModifiers attributeModifiers) {
-        super(id, color, abilities, settings, new attributeModifiers());
+        this(id, maxTransformationTime, color, abilities, List.of(), List.of(), settings, attributeModifiers);
+    }
+
+    public TransformationPower(Identifier id, int maxTransformationTime, int color, List<Ability> commonAbilities, List<Ability> notTransformedAbilities, List<Ability> transformedAbilities, Settings settings, transformationAttributeModifiers attributeModifiers) {
+        super(id, color, commonAbilities, settings, new attributeModifiers());
+        this.notTransformedAbilities = notTransformedAbilities.stream().map(Ability::copy).toList();
+        this.transformedAbilities = transformedAbilities.stream().map(Ability::copy).toList();
+
         this.maxTransformationTime = maxTransformationTime;
         this.attributeModifiers = attributeModifiers;
     }
@@ -44,6 +58,42 @@ public class TransformationPower extends Power implements VariableLinkedPower {
             }
         }
         super.tick(player);
+    }
+
+
+    public void saveNotTransformedAbilitiesDoNotAdd(List<Ability> abilities) {
+        List<Ability> currentAbilities = this.notTransformedAbilities;
+        List<Identifier> ids = currentAbilities.stream().map(Ability::getId).toList();
+
+        for (Ability ability : abilities) {
+            if (ids.contains(ability.getId())) {
+                int index = ids.indexOf(ability.getId());
+                currentAbilities.get(index).readNbt(ability.writeNbt(new NbtCompound()));
+            }
+        }
+    }
+
+    public void saveTransformedAbilitiesDoNotAdd(List<Ability> abilities) {
+        List<Ability> currentAbilities = this.transformedAbilities;
+        List<Identifier> ids = currentAbilities.stream().map(Ability::getId).toList();
+
+        for (Ability ability : abilities) {
+            if (ids.contains(ability.getId())) {
+                int index = ids.indexOf(ability.getId());
+                currentAbilities.get(index).readNbt(ability.writeNbt(new NbtCompound()));
+            }
+        }
+    }
+
+    @Override
+    public List<Ability> getAbilities() {
+        List<Ability> abilities = new ArrayList<>(super.getAbilities());
+        if (this.transformationTime == 0) {
+            abilities.addAll(notTransformedAbilities);
+        } else if (this.transformationTime == maxTransformationTime) {
+            abilities.addAll(transformedAbilities);
+        }
+        return List.copyOf(abilities);
     }
 
     public void setTransformationTime(int transformationTime) {
@@ -95,6 +145,25 @@ public class TransformationPower extends Power implements VariableLinkedPower {
     public NbtCompound writeNbt(NbtCompound nbt) {
         nbt.putBoolean("transforming", this.isTransforming());
         nbt.putInt("transformation_time", this.getTransformationTime());
+
+        NbtList notTransformedAbilitiesNbt = new NbtList();
+        for (Ability ability : this.notTransformedAbilities) {
+            if (ability != null) {
+                ability.setHolder(this);
+                notTransformedAbilitiesNbt.add(ability.writeNbt(new NbtCompound()));
+            }
+        }
+        nbt.put("not_transformed_abilities", notTransformedAbilitiesNbt);
+
+        NbtList transformedAbilitiesNbt = new NbtList();
+        for (Ability ability : this.transformedAbilities) {
+            if (ability != null) {
+                ability.setHolder(this);
+                transformedAbilitiesNbt.add(ability.writeNbt(new NbtCompound()));
+            }
+        }
+        nbt.put("transformed_abilities", transformedAbilitiesNbt);
+
         return super.writeNbt(nbt);
     }
 
@@ -129,6 +198,35 @@ public class TransformationPower extends Power implements VariableLinkedPower {
         if (nbt.contains("transformation_time")) {
             this.setTransformationTime(nbt.getInt("transformation_time"));
         }
+
+
+        NbtList notTransformedAbilitiesNbt = new NbtList();
+        if (nbt.contains("not_transformed_abilities")) {
+            notTransformedAbilitiesNbt = nbt.getList("not_transformed_abilities", NbtElement.COMPOUND_TYPE);
+        }
+        List<Ability> notTransformedAbilitiesList = new ArrayList<>();
+        for (NbtElement nbtElement : notTransformedAbilitiesNbt) {
+            if (nbtElement instanceof NbtCompound nbtCompound) {
+                Ability ability = AbilityUtil.nbtToAbility(nbtCompound);
+                notTransformedAbilitiesList.add(ability);
+            }
+        }
+        saveNotTransformedAbilitiesDoNotAdd(notTransformedAbilitiesList);
+
+
+
+        NbtList transformedAbilitiesNbt = new NbtList();
+        if (nbt.contains("transformed_abilities")) {
+            transformedAbilitiesNbt = nbt.getList("transformed_abilities", NbtElement.COMPOUND_TYPE);
+        }
+        List<Ability> transformedAbilitiesList = new ArrayList<>();
+        for (NbtElement nbtElement : transformedAbilitiesNbt) {
+            if (nbtElement instanceof NbtCompound nbtCompound) {
+                Ability ability = AbilityUtil.nbtToAbility(nbtCompound);
+                transformedAbilitiesList.add(ability);
+            }
+        }
+        saveTransformedAbilitiesDoNotAdd(transformedAbilitiesList);
     }
 
     @Override
@@ -217,6 +315,6 @@ public class TransformationPower extends Power implements VariableLinkedPower {
 
     @Override
     public TransformationPower copy() {
-        return new TransformationPower(id, maxTransformationTime, color, List.copyOf(this.abilities), settings, attributeModifiers);
+        return new TransformationPower(id, maxTransformationTime, color, List.copyOf(this.abilities), notTransformedAbilities, transformedAbilities, settings, attributeModifiers);
     }
 }
