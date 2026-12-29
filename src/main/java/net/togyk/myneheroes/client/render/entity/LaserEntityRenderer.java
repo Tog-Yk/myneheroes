@@ -28,7 +28,7 @@ public class LaserEntityRenderer extends ProjectileEntityRenderer<LaserEntity> {
         matrixStack.push();
         matrixStack.translate(0, entity.getDimensions(EntityPose.STANDING).height() / 2, 0);
         LaserRenderer renderer = new LaserRenderer();
-        renderer.render(matrixStack, vertexConsumers, entity.getVelocity(), 0.25F, 1.0F, entity.getInnerColor(), entity.getColor());
+        renderer.render(matrixStack, vertexConsumers, entity.getVelocity(), 0.25F, 1.0F, entity.getInnerColor(), entity.getColor(), true);
 
         matrixStack.pop();
     }

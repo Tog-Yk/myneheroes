@@ -49,26 +49,28 @@ public class SpeedsterPower extends Power implements VariableLinkedPower, Upgrad
         if ((trailCooldown <= 0 ||(lastSegmentPos != null && player.getPos().distanceTo(lastSegmentPos) > 1)) && speedActive) {
             if (getSpeedLevel() > 9) {
                 List<Integer> outerColors = new ArrayList<>();
+                List<Integer> innerColors = new ArrayList<>();
 
                 if (!upgrades.isEmpty()) {
                     for (Upgrade upgrade : this.upgrades) {
                         if (upgrade instanceof ColorUpgrade colorUpgrade) {
-                            outerColors.add(ColorHelper.Argb.withAlpha(0x77, colorUpgrade.getColor(player.getWorld())));
+                            int color = colorUpgrade.getColor(player.getWorld());
+                            if (color == -16777216) {
+                                innerColors.add(ColorHelper.Argb.withAlpha(0xFF, color));
+                                outerColors.add(0xBBFFFFFF);
+                            } else {
+                                outerColors.add(ColorHelper.Argb.withAlpha(0xBB, color));
+                                innerColors.add(ColorHelper.Argb.withAlpha(0xFF, ColorHelper.Argb.lerp(0.9F, color, 0xFFFFFFFF)));
+                            }
                         }
                     }
                 } else {
-                    outerColors = List.of(ColorHelper.Argb.withAlpha(0x77, this.getColor()));
+                    int color = this.getColor();
+                    outerColors.add(ColorHelper.Argb.withAlpha(0xBB, color));
+                    innerColors.add(ColorHelper.Argb.withAlpha(0xFF, ColorHelper.Argb.lerp(0.9F, color, 0xFFFFFFFF)));
                 }
 
-                List<Integer> innerColors = outerColors.stream().map(color -> {
-                    if (color != 0x99000000) {
-                        return ColorHelper.Argb.withAlpha(0xFF, ColorHelper.Argb.lerp(1F, color, 0xFFFFFFFF));
-                    } else {
-                        return ColorHelper.Argb.withAlpha(0xFF, color);
-                    }
-                }).toList();
-
-                TrailEntity trail = new LightningTrailEntity(player, lastSegment, 20, 6, 3, outerColors, innerColors);
+                TrailEntity trail = new LightningTrailEntity(player, lastSegment, 15, 6, 3, outerColors, innerColors);
                 trail.setPosition(player.getX(), player.getY(), player.getZ());
                 lastSegment = Optional.of(trail.getUuid());
                 lastSegmentPos = player.getPos();
@@ -77,7 +79,7 @@ public class SpeedsterPower extends Power implements VariableLinkedPower, Upgrad
                 player.getWorld().spawnEntity(trail);
             }
             if (getSpeedLevel() > 5 && getSpeedLevel() <= 10) {
-                TrailEntity trail = new AfterimageTrailEntity(player, lastSegment, 20, 0.75F);
+                TrailEntity trail = new AfterimageTrailEntity(player, lastSegment, 10, 0.75F);
                 trail.setPosition(player.getX(), player.getY(), player.getZ());
                 lastSegment = Optional.of(trail.getUuid());
                 lastSegmentPos = player.getPos();
